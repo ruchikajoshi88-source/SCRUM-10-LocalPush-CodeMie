@@ -4,7 +4,7 @@
     Given valid height 170 cm, weight 65 kg, age 30, and activity level "moderate"
     When I submit POST /api/health-metrics
     Then the response status is 200
-    And bmi is 22.5, bmi_category is "Normal weight", and daily_calories is 2437
+    And bmi is 22.5, bmi_category is "Normal weight", and daily_calories is 2430
 
   Scenario Outline: BMI category thresholds
     Given a rounded BMI value of <bmi>
