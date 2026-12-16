@@ -1,0 +1,101 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BMI & Daily Calorie Estimator (SCRUM-10)</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 480px; margin: 2rem auto; padding: 1rem; }
+    .field { margin-bottom: 1rem; }
+    label { display: block; font-weight: 600; margin-bottom: 0.25rem; }
+    input, select { width: 100%; padding: 0.5rem; box-sizing: border-box; }
+    .actions { display: flex; gap: 0.75rem; margin-top: 1rem; }
+    button { padding: 0.6rem 1.2rem; cursor: pointer; }
+    #error-box { color: #b00020; margin-top: 1rem; display: none; }
+    #result-box { background: #f4f6f8; padding: 1rem; margin-top: 1rem; border-radius: 6px; display: none; }
+  </style>
+</head>
+<body>
+  <h1>BMI & Daily Calorie Estimator</h1>
+  <form id="metrics-form" novalidate>
+    <div class="field">
+      <label for="height_cm">Height (cm: 50–250)</label>
+      <input id="height_cm" name="height_cm" type="number" step="any" required />
+    </div>
+    <div class="field">
+      <label for="weight_kg">Weight (kg: 20–300)</label>
+      <input id="weight_kg" name="weight_kg" type="number" step="any" required />
+    </div>
+    <div class="field">
+      <label for="age">Age (10–120)</label>
+      <input id="age" name="age" type="number" required />
+    </div>
+    <div class="field">
+      <label for="activity_level">Activity Level</label>
+      <select id="activity_level" name="activity_level">
+        <option value="sedentary">Sedentary</option>
+        <option value="moderate">Moderate</option>
+        <option value="active">Active</option>
+      </select>
+    </div>
+    <div class="actions">
+      <button id="calculate-btn" type="submit">Calculate</button>
+      <button id="reset-btn" type="button">Reset</button>
+    </div>
+  </form>
+  <div id="error-box" role="alert"></div>
+  <div id="result-box">
+    <p><strong>BMI:</strong> <span id="bmi-val"></span></p>
+    <p><strong>Category:</strong> <span id="bmi-cat"></span></p>
+    <p><strong>Daily Calories:</strong> <span id="cal-val"></span> kcal</p>
+  </div>
+  <script>
+    const form = document.getElementById("metrics-form");
+    const errorBox = document.getElementById("error-box");
+    const resultBox = document.getElementById("result-box");
+    const resetBtn = document.getElementById("reset-btn");
+
+    function resetUI() {
+      form.reset();
+      errorBox.textContent = "";
+      errorBox.style.display = "none";
+      resultBox.style.display = "none";
+    }
+
+    resetBtn.addEventListener("click", resetUI);
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      errorBox.style.display = "none";
+      resultBox.style.display = "none";
+
+      const payload = {
+        height_cm: parseFloat(document.getElementById("height_cm").value),
+        weight_kg: parseFloat(document.getElementById("weight_kg").value),
+        age: parseInt(document.getElementById("age").value, 10),
+        activity_level: document.getElementById("activity_level").value,
+      };
+
+      const res = await fetch("/api/health-metrics", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        errorBox.textContent = Array.isArray(data.detail)
+          ? data.detail.map((d) => `${d.loc.join(".")}: ${d.msg}`).join("; ")
+          : "Invalid input";
+        errorBox.style.display = "block";
+        return;
+      }
+
+      document.getElementById("bmi-val").textContent = data.bmi.toFixed(1);
+      document.getElementById("bmi-cat").textContent = data.bmi_category;
+      document.getElementById("cal-val").textContent = data.daily_calories;
+      resultBox.style.display = "block";
+    });
+  </script>
+</body>
+</html>
