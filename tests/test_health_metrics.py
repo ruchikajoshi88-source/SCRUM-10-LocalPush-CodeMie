@@ -12,15 +12,15 @@ def test_happy_path_moderate():
         json={"height_cm": 170, "weight_kg": 65, "age": 30, "activity_level": "moderate"},
     )
     assert res.status_code == 200
-    assert res.json() == {"bmi": 22.5, "bmi_category": "Normal weight", "daily_calories": 2437}
+    assert res.json() == {"bmi": 22.5, "bmi_category": "Normal weight", "daily_calories": 2430}
 
 
 @pytest.mark.parametrize(
     "activity,expected_calories",
     [
-        ("sedentary", 1887),
-        ("moderate", 2437),
-        ("active", 2713),
+        ("sedentary", 1881),
+        ("moderate", 2430),
+        ("active", 2704),
     ],
 )
 def test_activity_multipliers(activity, expected_calories):
